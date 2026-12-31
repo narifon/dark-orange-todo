@@ -223,7 +223,7 @@
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       padding: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 0;
       transition: border-color var(--transition);
     }
 
@@ -350,6 +350,38 @@
 
     .btn-add:active {
       transform: scale(0.97);
+    }
+
+    /* Section divider between composer and todo list */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0 20px;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+    }
+
+    .section-divider::before {
+      background: linear-gradient(90deg, transparent, #5A412A);
+    }
+
+    .section-divider::after {
+      background: linear-gradient(90deg, #5A412A, transparent);
+    }
+
+    .section-divider-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Toolbar */
@@ -1907,6 +1939,10 @@
         </div>
       </form>
 
+      <div class="section-divider" role="separator" aria-label="할 일 추가 영역과 목록 영역 구분">
+        <span class="section-divider-label">할 일 목록</span>
+      </div>
+
       <div class="toolbar">
         <nav class="filter-tabs" aria-label="목록 필터">
           <button id="tab-all" class="tab-btn active" type="button" data-filter="all">
@@ -1943,7 +1979,7 @@
     </main>
 
     <footer class="footer-hint">
-      <span>⋮⋮ 이동 아이콘을 끌어 원하는 위치로 놓기 (다른 날짜·다른 항목 안으로도 이동 가능)</span>
+      <span>⋮⋮ 이동 아이콘으로 끌어 놓으면 작성날짜(·기간)와 함께 위치 이동 · 날짜 제목에 놓으면 날짜 변경</span>
       <span>세부 항목 모두 체크 시 삭제 버튼 활성화</span>
     </footer>
   </div>
@@ -2752,6 +2788,20 @@
         return doneCount === 0 || doneCount === subs.length;
       }
 
+      function insertTaskByDate(task) {
+        let lastSameIdx = -1;
+        for (let i = 0; i < tasks.length; i += 1) {
+          if (tasks[i].date === task.date) lastSameIdx = i;
+        }
+        if (lastSameIdx !== -1) {
+          tasks.splice(lastSameIdx + 1, 0, task);
+          return;
+        }
+        const firstLaterIdx = tasks.findIndex(t => t.date > task.date);
+        if (firstLaterIdx !== -1) tasks.splice(firstLaterIdx, 0, task);
+        else tasks.push(task);
+      }
+
       // CRUD: Main
       function addTask(text, date, endDate = null) {
         const clean = text.trim();
@@ -2767,7 +2817,7 @@
           subtasks: []
         };
         if (validEnd) newTask.endDate = validEnd;
-        tasks.push(newTask);
+        insertTaskByDate(newTask);
         justAddedId = newTask.id;
         if (filter === "done") filter = "all";
         if (filter === "today" && !isTaskOnDate(newTask, TODAY)) filter = "all";
@@ -2826,7 +2876,7 @@
         }
         if (dateChanged) {
           tasks = tasks.filter(item => item.id !== id);
-          tasks.push(t);
+          insertTaskByDate(t);
         }
         editingMainId = null;
         saveTasks();
@@ -2856,7 +2906,7 @@
         }
         shiftTaskToDate(t, newDate);
         tasks = tasks.filter(item => item.id !== id);
-        tasks.push(t);
+        insertTaskByDate(t);
         closeMovePopover();
         saveTasks();
         render();
@@ -3279,14 +3329,13 @@
             const tgtIdx = tasks.findIndex(t => t.id === info.targetTaskId);
             if (tgtIdx === -1) tasks.push(moved);
             else {
-              shiftTaskToDate(moved, tasks[tgtIdx].date);
               tasks.splice(info.after ? tgtIdx + 1 : tgtIdx, 0, moved);
             }
           }
 
           saveTasks();
           render();
-          if (moved.date !== prevDate) {
+          if (info.kind === "group" && moved.date !== prevDate) {
             const label = hasDateRange(moved) ? formatRangeLabel(moved.date, moved.endDate) : formatGroupHeader(moved.date).label;
             showToast(`${label}(으)로 이동됨`, null);
           }
@@ -3371,16 +3420,19 @@
         progressFill.style.width = `${totalAll === 0 ? 0 : Math.round((doneAll / totalAll) * 100)}%`;
 
         const filtered = getFilteredTasks();
-        const grouped = new Map();
+        const sections = [];
         for (const t of filtered) {
-          if (!grouped.has(t.date)) grouped.set(t.date, []);
-          grouped.get(t.date).push(t);
+          const last = sections[sections.length - 1];
+          if (last && last.date === t.date) {
+            last.items.push(t);
+          } else {
+            sections.push({ date: t.date, items: [t] });
+          }
         }
-        const sortedDates = Array.from(grouped.keys()).sort();
 
         groupsContainer.innerHTML = "";
 
-        if (sortedDates.length === 0) {
+        if (sections.length === 0) {
           const empty = document.createElement("div");
           empty.className = "empty-state";
           const title = document.createElement("p");
@@ -3412,15 +3464,16 @@
         const isSearching = searchQuery.trim().length > 0;
         let globalSeq = 0;
 
-        for (const dateStr of sortedDates) {
-          const dayItems = grouped.get(dateStr);
+        for (const section of sections) {
+          const dateStr = section.date;
+          const dayItems = section.items;
           const groupEl = document.createElement("div");
           groupEl.className = "day-group";
           groupEl.dataset.date = dateStr;
 
           const headerInfo = formatGroupHeader(dateStr);
-          const totalOnDay = tasks.filter(t => t.date === dateStr).length;
-          const doneOnDay = tasks.filter(t => t.date === dateStr && t.done).length;
+          const totalInSection = dayItems.length;
+          const doneInSection = dayItems.filter(t => t.done).length;
 
           const dayHeader = document.createElement("div");
           dayHeader.className = "day-header";
@@ -3439,7 +3492,7 @@
 
           const badgeEl = document.createElement("span");
           badgeEl.className = "day-badge";
-          badgeEl.innerHTML = `<strong>${totalOnDay}</strong>개` + (doneOnDay > 0 ? ` · 완료 ${doneOnDay}` : "");
+          badgeEl.innerHTML = `<strong>${totalInSection}</strong>개` + (doneInSection > 0 ? ` · 완료 ${doneInSection}` : "");
           dayHeader.append(titleRow, badgeEl);
 
           const ul = document.createElement("ul");
