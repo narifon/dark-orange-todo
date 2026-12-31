@@ -790,6 +790,41 @@
       text-decoration-thickness: 2.5px;
     }
 
+    .task-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .task-line {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      cursor: pointer;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border-radius: 4px;
+      padding: 1px 4px;
+      margin: 0 -4px;
+      transition: color var(--transition), background var(--transition);
+    }
+
+    .task-line:hover {
+      background: rgba(255, 148, 54, 0.08);
+    }
+
+    .task-line.line-done {
+      color: var(--text-done);
+      text-decoration: line-through;
+      text-decoration-color: var(--danger-red);
+      text-decoration-thickness: 2.5px;
+    }
+
+    .task-line-spacer {
+      display: block;
+      height: 0.7em;
+    }
+
     .sub-toggle-pill {
       display: inline-flex;
       align-items: center;
@@ -2183,11 +2218,25 @@
         return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
       }
 
+      function normalizeDoneLines(text, rawDoneLines) {
+        if (typeof text !== "string" || !Array.isArray(rawDoneLines)) return [];
+        const lineCount = text.split("\n").length;
+        const set = new Set();
+        for (const n of rawDoneLines) {
+          if (Number.isInteger(n) && n >= 0 && n < lineCount) set.add(n);
+        }
+        return Array.from(set).sort((a, b) => a - b);
+      }
+
       function cloneTasks(list) {
-        return list.map(t => ({
-          ...t,
-          subtasks: (t.subtasks || []).map(s => ({ ...s }))
-        }));
+        return list.map(t => {
+          const copy = {
+            ...t,
+            subtasks: (t.subtasks || []).map(s => ({ ...s }))
+          };
+          if (Array.isArray(t.doneLines)) copy.doneLines = [...t.doneLines];
+          return copy;
+        });
       }
 
       function normalizeTasks(rawList) {
@@ -2211,6 +2260,8 @@
             };
             const end = normalizeEndDate(t.date, t.endDate);
             if (end) item.endDate = end;
+            const doneLines = normalizeDoneLines(t.text, t.doneLines);
+            if (doneLines.length > 0) item.doneLines = doneLines;
             return item;
           });
       }
@@ -2853,6 +2904,19 @@
         render();
       }
 
+      function toggleTaskLine(id, lineIdx) {
+        const t = tasks.find(item => item.id === id);
+        if (!t || typeof t.text !== "string") return;
+        const set = new Set(normalizeDoneLines(t.text, t.doneLines));
+        if (set.has(lineIdx)) set.delete(lineIdx);
+        else set.add(lineIdx);
+        const next = Array.from(set).sort((a, b) => a - b);
+        if (next.length > 0) t.doneLines = next;
+        else delete t.doneLines;
+        saveTasks();
+        render();
+      }
+
       function deleteTask(id) {
         const idx = tasks.findIndex(item => item.id === id);
         if (idx === -1) return;
@@ -2884,6 +2948,9 @@
         const t = tasks.find(item => item.id === id);
         if (!t) return;
         t.text = clean;
+        const keptLines = normalizeDoneLines(t.text, t.doneLines);
+        if (keptLines.length > 0) t.doneLines = keptLines;
+        else delete t.doneLines;
         const nextDate = newDate || t.date;
         const dateChanged = nextDate !== t.date;
         t.date = nextDate;
@@ -3762,10 +3829,49 @@
                 render();
               });
 
-              const textEl = document.createElement("span");
-              textEl.className = "task-text";
-              textEl.textContent = task.text;
-              textWrap.appendChild(textEl);
+              if (task.text.includes("\n")) {
+                const linesWrap = document.createElement("div");
+                linesWrap.className = "task-text task-lines";
+                const doneSet = new Set(normalizeDoneLines(task.text, task.doneLines));
+                task.text.split("\n").forEach((line, lineIdx) => {
+                  if (!line.trim()) {
+                    const spacer = document.createElement("span");
+                    spacer.className = "task-line-spacer";
+                    spacer.setAttribute("aria-hidden", "true");
+                    linesWrap.appendChild(spacer);
+                    return;
+                  }
+                  const isLineDone = doneSet.has(lineIdx);
+                  const lineEl = document.createElement("span");
+                  lineEl.className = "task-line" + (isLineDone ? " line-done" : "");
+                  lineEl.textContent = line;
+                  lineEl.setAttribute("role", "button");
+                  lineEl.tabIndex = 0;
+                  lineEl.setAttribute("aria-pressed", String(isLineDone));
+                  lineEl.title = isLineDone ? "탭하여 취소선 해제" : "탭하여 취소선 표시";
+                  lineEl.addEventListener("click", e => {
+                    e.stopPropagation();
+                    toggleTaskLine(task.id, lineIdx);
+                  });
+                  lineEl.addEventListener("dblclick", e => {
+                    e.stopPropagation();
+                  });
+                  lineEl.addEventListener("keydown", e => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      toggleTaskLine(task.id, lineIdx);
+                    }
+                  });
+                  linesWrap.appendChild(lineEl);
+                });
+                textWrap.appendChild(linesWrap);
+              } else {
+                const textEl = document.createElement("span");
+                textEl.className = "task-text";
+                textEl.textContent = task.text;
+                textWrap.appendChild(textEl);
+              }
               main.appendChild(textWrap);
 
               if (hasDateRange(task)) {
