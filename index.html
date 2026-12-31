@@ -273,6 +273,63 @@
       border-color: var(--border-strong);
     }
 
+    .composer.range-mode {
+      flex-direction: column;
+    }
+
+    .composer.range-mode .composer-controls {
+      width: 100%;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .composer-date-range {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .composer-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .date-range-sep {
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .range-toggle-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 11px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+    }
+
+    .range-toggle-btn:hover {
+      color: var(--text-bright);
+      border-color: var(--border-strong);
+    }
+
+    .range-toggle-btn.active {
+      background: var(--bg-chip-active);
+      border-color: var(--border-focus);
+      color: var(--text-bright);
+      font-weight: 600;
+    }
+
     .btn-add {
       background: var(--accent-solid);
       color: var(--ink-on-accent);
@@ -731,6 +788,27 @@
       transform: rotate(-90deg);
     }
 
+    .date-range-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-chip);
+      border: 1px solid var(--border-strong);
+      color: var(--text-bright);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .task-card.completed .date-range-badge {
+      color: var(--text-done);
+      border-color: var(--border-subtle);
+      background: transparent;
+    }
+
     .task-actions {
       display: flex;
       align-items: center;
@@ -1007,6 +1085,13 @@
       border-color: var(--border-strong);
     }
 
+    .edit-quick-btn.active {
+      background: var(--bg-chip-active);
+      border-color: var(--border-focus);
+      color: var(--text-bright);
+      font-weight: 600;
+    }
+
     .edit-btn-group {
       display: flex;
       align-items: center;
@@ -1152,6 +1237,36 @@
       border-color: var(--accent-solid);
       color: var(--text-bright);
       font-weight: 600;
+    }
+
+    .move-field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .move-field-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .move-clear-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .move-clear-btn:hover {
+      color: var(--text-bright);
+      background: var(--bg-chip-active);
     }
 
     /* Sync Settings Modal */
@@ -1411,10 +1526,27 @@
 
       .composer-controls {
         justify-content: space-between;
+        flex-wrap: wrap;
+      }
+
+      .composer-date-range {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .composer.range-mode .composer-date-range {
+        flex: 1 1 100%;
+      }
+
+      .composer.range-mode .composer-btn-group {
+        margin-left: auto;
       }
 
       .date-input {
         flex: 1;
+        min-width: 0;
+        padding: 8px 6px;
+        font-size: 12.5px;
       }
 
       .task-row {
@@ -1752,13 +1884,26 @@
           maxlength="200"
         />
         <div class="composer-controls">
-          <input
-            id="new-task-date"
-            class="date-input"
-            type="date"
-            aria-label="날짜 선택"
-          />
-          <button id="add-btn" class="btn-add" type="submit">추가</button>
+          <div class="composer-date-range">
+            <input
+              id="new-task-date"
+              class="date-input"
+              type="date"
+              aria-label="날짜 선택"
+            />
+            <span id="new-task-range-sep" class="date-range-sep" hidden>~</span>
+            <input
+              id="new-task-end-date"
+              class="date-input"
+              type="date"
+              aria-label="종료 날짜 선택"
+              hidden
+            />
+          </div>
+          <div class="composer-btn-group">
+            <button id="range-toggle-btn" class="range-toggle-btn" type="button" aria-pressed="false" title="기간으로 설정">기간</button>
+            <button id="add-btn" class="btn-add" type="submit">추가</button>
+          </div>
         </div>
       </form>
 
@@ -1805,13 +1950,19 @@
 
   <!-- Move to date popover -->
   <div id="move-popover" class="move-popover" hidden role="dialog" aria-label="날짜 이동">
-    <div class="move-popover-title">날짜 이동</div>
+    <div class="move-popover-title">날짜 · 기간 설정</div>
     <div class="move-quick-row">
       <button type="button" class="move-option" data-offset="0">오늘</button>
       <button type="button" class="move-option" data-offset="1">내일</button>
       <button type="button" class="move-option" data-offset="2">모레</button>
     </div>
-    <input id="move-date-input" class="date-input" type="date" aria-label="이동할 날짜 선택" style="width:100%;" />
+    <span class="move-field-label">시작일</span>
+    <input id="move-date-input" class="date-input" type="date" aria-label="이동할 시작 날짜 선택" style="width:100%;" />
+    <div class="move-field-header">
+      <span class="move-field-label">종료일 (기간 설정)</span>
+      <button id="move-end-clear" class="move-clear-btn" type="button" hidden>해제</button>
+    </div>
+    <input id="move-end-date-input" class="date-input" type="date" aria-label="종료 날짜 선택" style="width:100%;" />
   </div>
 
   <!-- Cloud Sync Settings Modal -->
@@ -1911,6 +2062,33 @@
         return toDateStr(new Date(y, m - 1, d + days));
       }
 
+      function diffDays(startStr, endStr) {
+        const [sy, sm, sd] = startStr.split("-").map(Number);
+        const [ey, em, ed] = endStr.split("-").map(Number);
+        const a = new Date(sy, sm - 1, sd);
+        const b = new Date(ey, em - 1, ed);
+        return Math.round((b - a) / 86400000);
+      }
+
+      function isValidDateStr(s) {
+        return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+      }
+
+      function normalizeEndDate(startStr, endStr) {
+        if (!isValidDateStr(startStr) || !isValidDateStr(endStr)) return null;
+        return endStr > startStr ? endStr : null;
+      }
+
+      function hasDateRange(task) {
+        return Boolean(task && normalizeEndDate(task.date, task.endDate));
+      }
+
+      function isTaskOnDate(task, dateStr) {
+        if (!task || !dateStr) return false;
+        const end = normalizeEndDate(task.date, task.endDate);
+        return end ? (dateStr >= task.date && dateStr <= end) : task.date === dateStr;
+      }
+
       const TODAY = toDateStr(new Date());
       const TOMORROW = addDays(TODAY, 1);
       const YESTERDAY = addDays(TODAY, -1);
@@ -1920,6 +2098,18 @@
         const [y, m, d] = dateStr.split("-").map(Number);
         const dt = new Date(y, m - 1, d);
         return `${y}년 ${m}월 ${d}일 (${WEEKDAYS[dt.getDay()]})`;
+      }
+
+      function formatShortDateKo(dateStr, includeYear = false) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        return includeYear ? `${y}년 ${m}월 ${d}일` : `${m}월 ${d}일`;
+      }
+
+      function formatRangeLabel(startStr, endStr) {
+        const [sy] = startStr.split("-").map(Number);
+        const [ey] = endStr.split("-").map(Number);
+        const crossYear = sy !== ey;
+        return `${formatShortDateKo(startStr)} ~ ${formatShortDateKo(endStr, crossYear)}`;
       }
 
       function formatGroupHeader(dateStr) {
@@ -1948,20 +2138,25 @@
         if (!Array.isArray(rawList)) return [];
         return rawList
           .filter(t => t && typeof t.text === "string" && typeof t.date === "string")
-          .map(t => ({
-            id: typeof t.id === "string" && t.id ? t.id : uid(),
-            text: t.text,
-            date: t.date,
-            done: Boolean(t.done),
-            expanded: t.expanded !== false,
-            subtasks: Array.isArray(t.subtasks)
-              ? t.subtasks.filter(s => s && typeof s.text === "string").map(s => ({
-                  id: typeof s.id === "string" && s.id ? s.id : uid("s"),
-                  text: s.text,
-                  done: Boolean(s.done)
-                }))
-              : []
-          }));
+          .map(t => {
+            const item = {
+              id: typeof t.id === "string" && t.id ? t.id : uid(),
+              text: t.text,
+              date: t.date,
+              done: Boolean(t.done),
+              expanded: t.expanded !== false,
+              subtasks: Array.isArray(t.subtasks)
+                ? t.subtasks.filter(s => s && typeof s.text === "string").map(s => ({
+                    id: typeof s.id === "string" && s.id ? s.id : uid("s"),
+                    text: s.text,
+                    done: Boolean(s.done)
+                  }))
+                : []
+            };
+            const end = normalizeEndDate(t.date, t.endDate);
+            if (end) item.endDate = end;
+            return item;
+          });
       }
 
       function getDefaultTasks() {
@@ -2070,6 +2265,9 @@
       const addForm = document.getElementById("add-form");
       const newTaskInput = document.getElementById("new-task-input");
       const newTaskDate = document.getElementById("new-task-date");
+      const newTaskRangeSep = document.getElementById("new-task-range-sep");
+      const newTaskEndDate = document.getElementById("new-task-end-date");
+      const rangeToggleBtn = document.getElementById("range-toggle-btn");
       const groupsContainer = document.getElementById("groups-container");
       const clearDoneBtn = document.getElementById("clear-done-btn");
       const searchToggle = document.getElementById("search-toggle");
@@ -2078,6 +2276,8 @@
       const searchClear = document.getElementById("search-clear");
       const movePopover = document.getElementById("move-popover");
       const moveDateInput = document.getElementById("move-date-input");
+      const moveEndDateInput = document.getElementById("move-end-date-input");
+      const moveEndClear = document.getElementById("move-end-clear");
       const toastEl = document.getElementById("toast");
       const toastMsg = document.getElementById("toast-msg");
       const toastUndo = document.getElementById("toast-undo");
@@ -2104,6 +2304,39 @@
 
       todayDisplay.textContent = formatFullDateKo(TODAY);
       newTaskDate.value = TODAY;
+      let isComposerRangeMode = false;
+
+      function syncComposerEndMin() {
+        const start = newTaskDate.value || TODAY;
+        newTaskEndDate.min = start;
+        if (isComposerRangeMode && (!newTaskEndDate.value || newTaskEndDate.value < start)) {
+          newTaskEndDate.value = start;
+        }
+      }
+
+      function setComposerRangeMode(enabled) {
+        isComposerRangeMode = Boolean(enabled);
+        addForm.classList.toggle("range-mode", isComposerRangeMode);
+        rangeToggleBtn.classList.toggle("active", isComposerRangeMode);
+        rangeToggleBtn.setAttribute("aria-pressed", String(isComposerRangeMode));
+        newTaskRangeSep.hidden = !isComposerRangeMode;
+        newTaskEndDate.hidden = !isComposerRangeMode;
+        newTaskDate.setAttribute("aria-label", isComposerRangeMode ? "시작 날짜 선택" : "날짜 선택");
+        if (isComposerRangeMode) {
+          const start = newTaskDate.value || TODAY;
+          newTaskEndDate.min = start;
+          if (!newTaskEndDate.value || newTaskEndDate.value < start) {
+            newTaskEndDate.value = addDays(start, 1);
+          }
+        }
+      }
+
+      rangeToggleBtn.addEventListener("click", () => {
+        setComposerRangeMode(!isComposerRangeMode);
+        if (isComposerRangeMode) newTaskEndDate.focus();
+      });
+
+      newTaskDate.addEventListener("change", syncComposerEndMin);
 
       // Toast
       function showToast(message, snapshot) {
@@ -2496,7 +2729,7 @@
       function getFilteredTasks() {
         const q = searchQuery.trim().toLowerCase();
         return tasks.filter(t => {
-          if (filter === "today" && t.date !== TODAY) return false;
+          if (filter === "today" && !isTaskOnDate(t, TODAY)) return false;
           if (filter === "active" && t.done) return false;
           if (filter === "done" && !t.done) return false;
           if (q) {
@@ -2520,10 +2753,11 @@
       }
 
       // CRUD: Main
-      function addTask(text, date) {
+      function addTask(text, date, endDate = null) {
         const clean = text.trim();
         if (!clean) return;
         const targetDate = date || TODAY;
+        const validEnd = normalizeEndDate(targetDate, endDate);
         const newTask = {
           id: uid(),
           text: clean,
@@ -2532,10 +2766,11 @@
           expanded: true,
           subtasks: []
         };
+        if (validEnd) newTask.endDate = validEnd;
         tasks.push(newTask);
         justAddedId = newTask.id;
         if (filter === "done") filter = "all";
-        if (filter === "today" && targetDate !== TODAY) filter = "all";
+        if (filter === "today" && !isTaskOnDate(newTask, TODAY)) filter = "all";
         saveTasks();
         render();
         setTimeout(() => { justAddedId = null; }, 350);
@@ -2570,14 +2805,26 @@
         showToast(`"${label}" 삭제됨`, prev);
       }
 
-      function updateTask(id, newText, newDate) {
+      function updateTask(id, newText, newDate, newEndDate = undefined) {
         const clean = newText.trim();
         if (!clean) return;
         const t = tasks.find(item => item.id === id);
         if (!t) return;
         t.text = clean;
-        if (newDate && newDate !== t.date) {
-          t.date = newDate;
+        const nextDate = newDate || t.date;
+        const dateChanged = nextDate !== t.date;
+        t.date = nextDate;
+        if (newEndDate === undefined) {
+          // Keep existing endDate valid relative to possibly updated start date
+          const validEnd = normalizeEndDate(t.date, t.endDate);
+          if (validEnd) t.endDate = validEnd;
+          else delete t.endDate;
+        } else {
+          const validEnd = normalizeEndDate(t.date, newEndDate);
+          if (validEnd) t.endDate = validEnd;
+          else delete t.endDate;
+        }
+        if (dateChanged) {
           tasks = tasks.filter(item => item.id !== id);
           tasks.push(t);
         }
@@ -2594,19 +2841,44 @@
         render();
       }
 
+      function shiftTaskToDate(task, newDate) {
+        const span = hasDateRange(task) ? diffDays(task.date, task.endDate) : 0;
+        task.date = newDate;
+        if (span > 0) task.endDate = addDays(newDate, span);
+        else delete task.endDate;
+      }
+
       function moveTaskDate(id, newDate) {
         const t = tasks.find(item => item.id === id);
         if (!t || !newDate || t.date === newDate) {
           closeMovePopover();
           return;
         }
-        t.date = newDate;
+        shiftTaskToDate(t, newDate);
         tasks = tasks.filter(item => item.id !== id);
         tasks.push(t);
         closeMovePopover();
         saveTasks();
         render();
-        showToast(`${formatGroupHeader(newDate).label}(으)로 이동됨`, null);
+        const label = hasDateRange(t) ? formatRangeLabel(t.date, t.endDate) : formatGroupHeader(newDate).label;
+        showToast(`${label}(으)로 이동됨`, null);
+      }
+
+      function setTaskEndDate(id, endDate) {
+        const t = tasks.find(item => item.id === id);
+        if (!t) return;
+        const validEnd = normalizeEndDate(t.date, endDate);
+        if (validEnd) {
+          t.endDate = validEnd;
+          saveTasks();
+          render();
+          showToast(`기간이 ${formatRangeLabel(t.date, validEnd)}(으)로 설정됨`, null);
+        } else if (t.endDate) {
+          delete t.endDate;
+          saveTasks();
+          render();
+          showToast("단일 날짜로 변경됨", null);
+        }
       }
 
       // CRUD: Subtasks
@@ -2689,14 +2961,18 @@
         if (!task) return;
         moveTargetId = id;
         moveDateInput.value = task.date;
+        moveEndDateInput.min = task.date;
+        const end = normalizeEndDate(task.date, task.endDate);
+        moveEndDateInput.value = end || "";
+        moveEndClear.hidden = !end;
         movePopover.querySelectorAll(".move-option").forEach(btn => {
           btn.classList.toggle("current", task.date === addDays(TODAY, Number(btn.dataset.offset)));
         });
         movePopover.hidden = false;
 
         const rect = anchorEl.getBoundingClientRect();
-        const popW = movePopover.offsetWidth || 210;
-        const popH = movePopover.offsetHeight || 110;
+        const popW = movePopover.offsetWidth || 220;
+        const popH = movePopover.offsetHeight || 170;
         let left = rect.right - popW;
         let top = rect.bottom + 6;
         if (left < 12) left = 12;
@@ -2721,6 +2997,18 @@
       moveDateInput.addEventListener("change", () => {
         if (!moveTargetId || !moveDateInput.value) return;
         moveTaskDate(moveTargetId, moveDateInput.value);
+      });
+
+      moveEndDateInput.addEventListener("change", () => {
+        if (!moveTargetId) return;
+        setTaskEndDate(moveTargetId, moveEndDateInput.value || null);
+        closeMovePopover();
+      });
+
+      moveEndClear.addEventListener("click", () => {
+        if (!moveTargetId) return;
+        setTaskEndDate(moveTargetId, null);
+        closeMovePopover();
       });
 
       document.addEventListener("click", e => {
@@ -2780,7 +3068,10 @@
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           filter = btn.dataset.filter;
-          if (filter === "today") newTaskDate.value = TODAY;
+          if (filter === "today") {
+            newTaskDate.value = TODAY;
+            syncComposerEndMin();
+          }
           editingMainId = null;
           editingSubKey = null;
           addingSubForId = null;
@@ -2792,7 +3083,9 @@
       // Add form
       addForm.addEventListener("submit", e => {
         e.preventDefault();
-        addTask(newTaskInput.value, newTaskDate.value || TODAY);
+        const start = newTaskDate.value || TODAY;
+        const end = isComposerRangeMode ? newTaskEndDate.value : null;
+        addTask(newTaskInput.value, start, end);
         newTaskInput.value = "";
         newTaskInput.focus();
       });
@@ -2978,7 +3271,7 @@
           const [moved] = tasks.splice(srcIdx, 1);
 
           if (info.kind === "group") {
-            moved.date = info.date;
+            shiftTaskToDate(moved, info.date);
             const firstIdx = tasks.findIndex(t => t.date === info.date);
             if (firstIdx === -1) tasks.push(moved);
             else tasks.splice(firstIdx, 0, moved);
@@ -2986,7 +3279,7 @@
             const tgtIdx = tasks.findIndex(t => t.id === info.targetTaskId);
             if (tgtIdx === -1) tasks.push(moved);
             else {
-              moved.date = tasks[tgtIdx].date;
+              shiftTaskToDate(moved, tasks[tgtIdx].date);
               tasks.splice(info.after ? tgtIdx + 1 : tgtIdx, 0, moved);
             }
           }
@@ -2994,7 +3287,8 @@
           saveTasks();
           render();
           if (moved.date !== prevDate) {
-            showToast(`${formatGroupHeader(moved.date).label}(으)로 이동됨`, null);
+            const label = hasDateRange(moved) ? formatRangeLabel(moved.date, moved.endDate) : formatGroupHeader(moved.date).label;
+            showToast(`${label}(으)로 이동됨`, null);
           }
         } else if (state.type === "sub") {
           const srcTask = tasks.find(t => t.id === state.taskId);
@@ -3061,7 +3355,7 @@
         const totalAll = tasks.length;
         const doneAll = tasks.filter(t => t.done).length;
         const activeAll = totalAll - doneAll;
-        const todayCount = tasks.filter(t => t.date === TODAY).length;
+        const todayCount = tasks.filter(t => isTaskOnDate(t, TODAY)).length;
 
         document.getElementById("count-all").textContent = totalAll;
         document.getElementById("count-today").textContent = todayCount;
@@ -3198,21 +3492,66 @@
               editDate.className = "date-input";
               editDate.value = task.date;
               editDate.style.padding = "5px 8px";
-              editDate.setAttribute("aria-label", "날짜 수정");
+              editDate.setAttribute("aria-label", "시작 날짜 수정");
+
+              let editRangeOn = hasDateRange(task);
+              const editSep = document.createElement("span");
+              editSep.className = "date-range-sep";
+              editSep.textContent = "~";
+              editSep.hidden = !editRangeOn;
+
+              const editEndDate = document.createElement("input");
+              editEndDate.type = "date";
+              editEndDate.className = "date-input";
+              editEndDate.min = task.date;
+              editEndDate.value = editRangeOn ? task.endDate : "";
+              editEndDate.style.padding = "5px 8px";
+              editEndDate.hidden = !editRangeOn;
+              editEndDate.setAttribute("aria-label", "종료 날짜 수정");
+
+              const syncEditEnd = () => {
+                const start = editDate.value || task.date;
+                editEndDate.min = start;
+                if (editRangeOn && (!editEndDate.value || editEndDate.value < start)) {
+                  editEndDate.value = start;
+                }
+              };
+              editDate.addEventListener("change", syncEditEnd);
+
+              const qRange = document.createElement("button");
+              qRange.type = "button";
+              qRange.className = "edit-quick-btn" + (editRangeOn ? " active" : "");
+              qRange.textContent = "기간";
+              qRange.setAttribute("aria-pressed", String(editRangeOn));
+              qRange.addEventListener("click", () => {
+                editRangeOn = !editRangeOn;
+                qRange.classList.toggle("active", editRangeOn);
+                qRange.setAttribute("aria-pressed", String(editRangeOn));
+                editSep.hidden = !editRangeOn;
+                editEndDate.hidden = !editRangeOn;
+                if (editRangeOn) {
+                  const start = editDate.value || task.date;
+                  editEndDate.min = start;
+                  if (!editEndDate.value || editEndDate.value < start) {
+                    editEndDate.value = addDays(start, 1);
+                  }
+                  editEndDate.focus();
+                }
+              });
 
               const qToday = document.createElement("button");
               qToday.type = "button";
               qToday.className = "edit-quick-btn";
               qToday.textContent = "오늘";
-              qToday.addEventListener("click", () => { editDate.value = TODAY; });
+              qToday.addEventListener("click", () => { editDate.value = TODAY; syncEditEnd(); });
 
               const qTmr = document.createElement("button");
               qTmr.type = "button";
               qTmr.className = "edit-quick-btn";
               qTmr.textContent = "내일";
-              qTmr.addEventListener("click", () => { editDate.value = TOMORROW; });
+              qTmr.addEventListener("click", () => { editDate.value = TOMORROW; syncEditEnd(); });
 
-              dateGroup.append(dateLabel, editDate, qToday, qTmr);
+              dateGroup.append(dateLabel, editDate, editSep, editEndDate, qRange, qToday, qTmr);
 
               const btnGroup = document.createElement("div");
               btnGroup.className = "edit-btn-group";
@@ -3226,16 +3565,20 @@
                 render();
               });
 
+              const submitEdit = () => {
+                updateTask(task.id, editInput.value, editDate.value, editRangeOn ? editEndDate.value : null);
+              };
+
               const saveBtn = document.createElement("button");
               saveBtn.type = "button";
               saveBtn.className = "btn-save";
               saveBtn.textContent = "저장";
-              saveBtn.addEventListener("click", () => updateTask(task.id, editInput.value, editDate.value));
+              saveBtn.addEventListener("click", submitEdit);
 
               editInput.addEventListener("keydown", e => {
                 if (e.key === "Enter") {
                   e.preventDefault();
-                  updateTask(task.id, editInput.value, editDate.value);
+                  submitEdit();
                 } else if (e.key === "Escape") {
                   e.preventDefault();
                   editingMainId = null;
@@ -3303,6 +3646,15 @@
               textEl.textContent = task.text;
               textWrap.appendChild(textEl);
               main.appendChild(textWrap);
+
+              if (hasDateRange(task)) {
+                const daysInclusive = diffDays(task.date, task.endDate) + 1;
+                const rangeBadge = document.createElement("span");
+                rangeBadge.className = "date-range-badge";
+                rangeBadge.textContent = formatRangeLabel(task.date, task.endDate);
+                rangeBadge.title = `${formatFullDateKo(task.date)} ~ ${formatFullDateKo(task.endDate)} · ${daysInclusive}일간`;
+                main.appendChild(rangeBadge);
+              }
 
               if (subTotal > 0) {
                 const isExpanded = task.expanded || isSearching;
