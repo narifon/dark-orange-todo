@@ -754,9 +754,9 @@
     }
 
     .check-btn.sub {
-      width: 16px;
-      height: 16px;
-      border-width: 1.4px;
+      width: 20px;
+      height: 20px;
+      border-width: 1.5px;
     }
 
     .task-main {
@@ -1018,7 +1018,15 @@
     .sub-text-wrap {
       flex: 1;
       min-width: 0;
-      cursor: text;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 1px 4px;
+      margin: 0 -4px;
+      transition: background var(--transition);
+    }
+
+    .sub-text-wrap:hover {
+      background: rgba(255, 148, 54, 0.08);
     }
 
     .sub-text {
@@ -4056,12 +4064,17 @@
 
                       const sWrap = document.createElement("div");
                       sWrap.className = "sub-text-wrap";
-                      sWrap.title = "더블클릭하여 편집";
-                      sWrap.addEventListener("dblclick", () => {
-                        editingSubKey = { taskId: task.id, subId: sub.id };
-                        editingMainId = null;
-                        addingSubForId = null;
-                        render();
+                      sWrap.setAttribute("role", "button");
+                      sWrap.tabIndex = 0;
+                      sWrap.setAttribute("aria-pressed", String(sub.done));
+                      sWrap.title = sub.done ? "탭하여 취소선 해제" : "탭하여 취소선 표시";
+                      sWrap.addEventListener("click", () => toggleSubtask(task.id, sub.id));
+                      sWrap.addEventListener("dblclick", e => { e.stopPropagation(); });
+                      sWrap.addEventListener("keydown", e => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          toggleSubtask(task.id, sub.id);
+                        }
                       });
 
                       const sText = document.createElement("span");
