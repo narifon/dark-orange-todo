@@ -1466,20 +1466,265 @@
     .edit-text-input:focus-visible,
     .sub-add-input:focus-visible,
     .sub-edit-input:focus-visible,
-    .config-textarea:focus-visible {
+    .config-textarea:focus-visible,
+    .lock-input:focus-visible {
       outline: none;
+    }
+
+    /* App Lock Screen */
+    body.app-locked .app {
+      display: none;
+    }
+
+    body.app-locked {
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lock-screen {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 32px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    }
+
+    .lock-screen[hidden] {
+      display: none;
+    }
+
+    .lock-screen.shake {
+      animation: lockShake 340ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes lockShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    .lock-icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: var(--bg-chip);
+      border: 1px solid var(--border-strong);
+      color: var(--text-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .lock-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .lock-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0 0 22px;
+      line-height: 1.45;
+    }
+
+    .lock-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lock-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      transition: border-color var(--transition);
+    }
+
+    .lock-field:focus-within {
+      border-color: var(--border-focus);
+    }
+
+    .lock-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--text-bright);
+      font-family: inherit;
+      font-size: 15px;
+      padding: 12px 42px 12px 14px;
+      letter-spacing: 0.06em;
+    }
+
+    .lock-input::placeholder {
+      color: var(--text-muted);
+      letter-spacing: 0;
+    }
+
+    .lock-eye-btn {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .lock-eye-btn:hover {
+      color: var(--text-bright);
+      background: var(--bg-chip);
+    }
+
+    .lock-submit {
+      width: 100%;
+      background: var(--accent-solid);
+      color: var(--ink-on-accent);
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px;
+      margin-top: 4px;
+      cursor: pointer;
+      transition: background var(--transition), transform 120ms ease;
+    }
+
+    .lock-submit:hover:not(:disabled) {
+      background: var(--accent-solid-hover);
+    }
+
+    .lock-submit:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .lock-submit:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .lock-error {
+      min-height: 18px;
+      font-size: 12.5px;
+      color: var(--danger);
+      margin: 4px 0 0;
+    }
+
+    .lock-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 14px 0 0;
+      line-height: 1.45;
+    }
+
+    .lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+    }
+
+    .lock-pill:hover {
+      background: var(--bg-chip-active);
+      border-color: var(--border-strong);
+      color: var(--text-bright);
+    }
+
+    .pw-change-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-bright);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    .pw-change-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .pw-change-input::placeholder {
+      color: var(--text-muted);
     }
   </style>
 </head>
-<body>
+<body class="app-locked">
+  <section id="lock-screen" class="lock-screen" aria-label="비밀번호 잠금">
+    <div class="lock-icon-wrap" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <h2 id="lock-title" class="lock-title">비밀번호 설정</h2>
+    <p id="lock-subtitle" class="lock-subtitle">처음 실행 시 사용할 비밀번호를 설정하세요 (4자 이상)</p>
+
+    <form id="lock-form" class="lock-form" autocomplete="off">
+      <div class="lock-field">
+        <input id="lock-pw-input" class="lock-input" type="password" placeholder="새 비밀번호" aria-label="비밀번호" minlength="4" maxlength="64" autocomplete="new-password" />
+        <button id="lock-eye-1" class="lock-eye-btn" type="button" aria-label="비밀번호 표시 전환">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div id="lock-confirm-field" class="lock-field">
+        <input id="lock-pw-confirm" class="lock-input" type="password" placeholder="비밀번호 확인" aria-label="비밀번호 확인" minlength="4" maxlength="64" autocomplete="new-password" />
+        <button id="lock-eye-2" class="lock-eye-btn" type="button" aria-label="비밀번호 확인 표시 전환">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <button id="lock-submit-btn" class="lock-submit" type="submit">설정하고 시작</button>
+      <p id="lock-error" class="lock-error" role="alert"></p>
+    </form>
+
+    <p id="lock-note" class="lock-note">이 기기 브라우저에만 암호화(SHA-256)되어 저장됩니다.</p>
+  </section>
+
   <div class="app">
     <header class="header">
       <div class="header-title-wrap">
         <div class="header-top-meta">
           <p id="today-display" class="header-date"></p>
-          <button id="sync-btn" class="sync-pill" type="button" title="PC·모바일 실시간 동기화 설정">
+          <button id="sync-btn" class="sync-pill" type="button" title="PC·모바일 실시간 동기화 및 보안 설정">
             <span class="sync-dot" aria-hidden="true"></span>
             <span id="sync-label">로컬</span>
+          </button>
+          <button id="lock-now-btn" class="lock-pill" type="button" title="지금 잠그기" aria-label="지금 잠그기" hidden>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            잠금
           </button>
         </div>
         <h1 class="header-title">할 일 목록</h1>
@@ -1620,6 +1865,19 @@
           <button id="btn-import-json" class="btn-cancel" type="button">JSON 불러오기</button>
           <input id="import-file-input" type="file" accept="application/json,.json" hidden />
         </div>
+      </div>
+
+      <div class="sync-card">
+        <p class="sync-card-title">4. 앱 잠금 비밀번호 변경</p>
+        <p class="sync-desc">이 기기에서 앱을 열 때 묻는 비밀번호를 변경하거나 잠금을 끌 수 있습니다.</p>
+        <input id="pw-current-input" class="pw-change-input" type="password" placeholder="현재 비밀번호" autocomplete="current-password" />
+        <input id="pw-new-input" class="pw-change-input" type="password" placeholder="새 비밀번호 (4자 이상)" autocomplete="new-password" />
+        <input id="pw-new-confirm" class="pw-change-input" type="password" placeholder="새 비밀번호 확인" autocomplete="new-password" />
+        <div class="sync-btn-row">
+          <button id="btn-change-pw" class="btn-save" type="button">비밀번호 변경</button>
+          <button id="btn-disable-pw" class="btn-cancel" type="button">잠금 끄기</button>
+        </div>
+        <p id="pw-settings-status" class="sync-status-msg"></p>
       </div>
     </div>
   </div>
@@ -2118,6 +2376,8 @@
       // Sync Modal Events
       syncBtn.addEventListener("click", () => {
         updateSyncModalUI();
+        updateLockControlsUI();
+        setPwStatus("");
         syncModalBackdrop.hidden = false;
       });
       syncModalClose.addEventListener("click", () => { syncModalBackdrop.hidden = true; });
@@ -3316,8 +3576,296 @@
         }
       }
 
-      render();
-      initFirebase();
+      // ================================================================
+      // App Launch Password Lock (Salted SHA-256, stored per device)
+      // ================================================================
+      const LOCK_STORAGE_KEY = "dark_orange_lock_v1";
+      const UNLOCK_SESSION_KEY = "dark_orange_unlocked_v1";
+
+      const lockScreen = document.getElementById("lock-screen");
+      const lockTitle = document.getElementById("lock-title");
+      const lockSubtitle = document.getElementById("lock-subtitle");
+      const lockForm = document.getElementById("lock-form");
+      const lockPwInput = document.getElementById("lock-pw-input");
+      const lockPwConfirm = document.getElementById("lock-pw-confirm");
+      const lockConfirmField = document.getElementById("lock-confirm-field");
+      const lockEye1 = document.getElementById("lock-eye-1");
+      const lockEye2 = document.getElementById("lock-eye-2");
+      const lockSubmitBtn = document.getElementById("lock-submit-btn");
+      const lockError = document.getElementById("lock-error");
+      const lockNote = document.getElementById("lock-note");
+      const lockNowBtn = document.getElementById("lock-now-btn");
+
+      const pwCurrentInput = document.getElementById("pw-current-input");
+      const pwNewInput = document.getElementById("pw-new-input");
+      const pwNewConfirm = document.getElementById("pw-new-confirm");
+      const btnChangePw = document.getElementById("btn-change-pw");
+      const btnDisablePw = document.getElementById("btn-disable-pw");
+      const pwSettingsStatus = document.getElementById("pw-settings-status");
+
+      let appBooted = false;
+      let failedAttempts = 0;
+      let cooldownTimer = null;
+      let cooldownLeft = 0;
+
+      function readLockRecord() {
+        try {
+          const raw = localStorage.getItem(LOCK_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function writeLockRecord(record) {
+        try {
+          localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(record));
+        } catch {}
+      }
+
+      function makeSaltHex() {
+        const bytes = new Uint8Array(16);
+        if (window.crypto && crypto.getRandomValues) {
+          crypto.getRandomValues(bytes);
+        } else {
+          for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      async function hashPassword(password, salt) {
+        const data = new TextEncoder().encode(`${salt}:${password}`);
+        if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+          const digest = await crypto.subtle.digest("SHA-256", data);
+          return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+        }
+        // Fallback only for non-secure http:// contexts
+        let h = 2166136261;
+        for (let i = 0; i < data.length; i++) {
+          h ^= data[i];
+          h = Math.imul(h, 16777619);
+        }
+        return "fb_" + (h >>> 0).toString(16);
+      }
+
+      function triggerShake() {
+        lockScreen.classList.remove("shake");
+        void lockScreen.offsetWidth;
+        lockScreen.classList.add("shake");
+      }
+
+      function setLockError(msg) {
+        lockError.textContent = msg || "";
+      }
+
+      function setPwStatus(msg, isErr = false) {
+        pwSettingsStatus.textContent = msg || "";
+        pwSettingsStatus.className = "sync-status-msg" + (isErr ? " err" : "");
+      }
+
+      function bindEyeToggle(btn, input) {
+        btn.addEventListener("click", () => {
+          const show = input.type === "password";
+          input.type = show ? "text" : "password";
+          input.focus();
+        });
+      }
+
+      bindEyeToggle(lockEye1, lockPwInput);
+      bindEyeToggle(lockEye2, lockPwConfirm);
+
+      function updateLockControlsUI() {
+        const rec = readLockRecord();
+        const hasPw = Boolean(rec && rec.hash && rec.salt);
+        lockNowBtn.hidden = !hasPw;
+        pwCurrentInput.hidden = !hasPw;
+        btnDisablePw.hidden = !hasPw;
+        btnChangePw.textContent = hasPw ? "비밀번호 변경" : "비밀번호 설정";
+      }
+
+      function showLockScreen() {
+        const rec = readLockRecord();
+        const isSetup = !(rec && rec.hash && rec.salt);
+        document.body.classList.add("app-locked");
+        lockScreen.hidden = false;
+        lockPwInput.value = "";
+        lockPwConfirm.value = "";
+        lockPwInput.type = "password";
+        lockPwConfirm.type = "password";
+        setLockError("");
+
+        if (isSetup) {
+          lockTitle.textContent = "비밀번호 설정";
+          lockSubtitle.textContent = "처음 실행 시 사용할 비밀번호를 설정하세요 (4자 이상)";
+          lockPwInput.placeholder = "새 비밀번호";
+          lockPwInput.autocomplete = "new-password";
+          lockConfirmField.hidden = false;
+          lockSubmitBtn.textContent = "설정하고 시작";
+          lockNote.textContent = "이 기기 브라우저에만 암호화(SHA-256)되어 저장됩니다.";
+        } else {
+          lockTitle.textContent = "할 일 목록";
+          lockSubtitle.textContent = "비밀번호를 입력해 잠금을 해제하세요";
+          lockPwInput.placeholder = "비밀번호 입력";
+          lockPwInput.autocomplete = "current-password";
+          lockConfirmField.hidden = true;
+          lockSubmitBtn.textContent = "잠금 해제";
+          lockNote.textContent = "분실 시 브라우저의 이 사이트 데이터를 초기화하면 다시 설정할 수 있습니다.";
+        }
+
+        requestAnimationFrame(() => lockPwInput.focus());
+      }
+
+      function unlockApp() {
+        try { sessionStorage.setItem(UNLOCK_SESSION_KEY, "1"); } catch {}
+        document.body.classList.remove("app-locked");
+        lockScreen.hidden = true;
+        failedAttempts = 0;
+        setLockError("");
+        updateLockControlsUI();
+        if (!appBooted) {
+          appBooted = true;
+          render();
+          initFirebase();
+        }
+      }
+
+      function startCooldown(seconds) {
+        cooldownLeft = seconds;
+        lockSubmitBtn.disabled = true;
+        lockPwInput.disabled = true;
+        setLockError(`5회 연속 오류 — ${cooldownLeft}초 후 다시 시도하세요`);
+        clearInterval(cooldownTimer);
+        cooldownTimer = setInterval(() => {
+          cooldownLeft -= 1;
+          if (cooldownLeft <= 0) {
+            clearInterval(cooldownTimer);
+            cooldownTimer = null;
+            failedAttempts = 0;
+            lockSubmitBtn.disabled = false;
+            lockPwInput.disabled = false;
+            setLockError("");
+            lockPwInput.focus();
+          } else {
+            setLockError(`5회 연속 오류 — ${cooldownLeft}초 후 다시 시도하세요`);
+          }
+        }, 1000);
+      }
+
+      lockForm.addEventListener("submit", async e => {
+        e.preventDefault();
+        if (cooldownTimer) return;
+        const rec = readLockRecord();
+        const isSetup = !(rec && rec.hash && rec.salt);
+        const pw = lockPwInput.value;
+
+        if (isSetup) {
+          if (pw.length < 4) {
+            setLockError("비밀번호는 4자 이상 입력해 주세요.");
+            triggerShake();
+            lockPwInput.focus();
+            return;
+          }
+          if (pw !== lockPwConfirm.value) {
+            setLockError("비밀번호가 서로 일치하지 않습니다.");
+            triggerShake();
+            lockPwConfirm.focus();
+            return;
+          }
+          const salt = makeSaltHex();
+          const hash = await hashPassword(pw, salt);
+          writeLockRecord({ salt, hash });
+          unlockApp();
+          showToast("비밀번호가 설정되었습니다", null);
+        } else {
+          if (!pw) {
+            setLockError("비밀번호를 입력해 주세요.");
+            triggerShake();
+            return;
+          }
+          const candidate = await hashPassword(pw, rec.salt);
+          if (candidate === rec.hash) {
+            unlockApp();
+          } else {
+            failedAttempts += 1;
+            lockPwInput.value = "";
+            triggerShake();
+            if (failedAttempts >= 5) {
+              startCooldown(10);
+            } else {
+              setLockError(`비밀번호가 일치하지 않습니다 (${failedAttempts}/5)`);
+              lockPwInput.focus();
+            }
+          }
+        }
+      });
+
+      lockNowBtn.addEventListener("click", () => {
+        try { sessionStorage.removeItem(UNLOCK_SESSION_KEY); } catch {}
+        syncModalBackdrop.hidden = true;
+        closeMovePopover();
+        showLockScreen();
+      });
+
+      btnChangePw.addEventListener("click", async () => {
+        const rec = readLockRecord();
+        const hasPw = Boolean(rec && rec.hash && rec.salt);
+        if (hasPw) {
+          const curr = await hashPassword(pwCurrentInput.value, rec.salt);
+          if (curr !== rec.hash) {
+            setPwStatus("현재 비밀번호가 일치하지 않습니다.", true);
+            return;
+          }
+        }
+        const nextPw = pwNewInput.value;
+        if (nextPw.length < 4) {
+          setPwStatus("새 비밀번호는 4자 이상 입력해 주세요.", true);
+          return;
+        }
+        if (nextPw !== pwNewConfirm.value) {
+          setPwStatus("새 비밀번호 확인이 일치하지 않습니다.", true);
+          return;
+        }
+        const salt = makeSaltHex();
+        const hash = await hashPassword(nextPw, salt);
+        writeLockRecord({ salt, hash });
+        pwCurrentInput.value = "";
+        pwNewInput.value = "";
+        pwNewConfirm.value = "";
+        updateLockControlsUI();
+        setPwStatus("비밀번호가 저장되었습니다.");
+        showToast("비밀번호가 변경되었습니다", null);
+      });
+
+      btnDisablePw.addEventListener("click", async () => {
+        const rec = readLockRecord();
+        if (!(rec && rec.hash && rec.salt)) return;
+        const curr = await hashPassword(pwCurrentInput.value, rec.salt);
+        if (curr !== rec.hash) {
+          setPwStatus("잠금을 끄려면 현재 비밀번호를 입력해 주세요.", true);
+          return;
+        }
+        writeLockRecord({ disabled: true });
+        pwCurrentInput.value = "";
+        pwNewInput.value = "";
+        pwNewConfirm.value = "";
+        updateLockControlsUI();
+        setPwStatus("이 기기의 비밀번호 잠금이 해제되었습니다.");
+        showToast("잠금이 꺼졌습니다", null);
+      });
+
+      // Boot sequence
+      (function bootApp() {
+        const rec = readLockRecord();
+        let isUnlockedSession = false;
+        try { isUnlockedSession = sessionStorage.getItem(UNLOCK_SESSION_KEY) === "1"; } catch {}
+        if (rec && rec.disabled) {
+          unlockApp();
+        } else if (rec && rec.hash && rec.salt && isUnlockedSession) {
+          unlockApp();
+        } else {
+          showLockScreen();
+        }
+      })();
     })();
   </script>
 </body>
