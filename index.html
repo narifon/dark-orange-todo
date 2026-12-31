@@ -234,13 +234,19 @@
     .composer-input {
       flex: 1;
       min-width: 0;
+      width: 100%;
       background: transparent;
       border: none;
       color: var(--text-bright);
       font-family: inherit;
       font-size: 15px;
+      line-height: 1.45;
       padding: 10px 12px;
       outline: none;
+      resize: none;
+      overflow-y: auto;
+      max-height: 220px;
+      display: block;
     }
 
     .composer-input::placeholder {
@@ -250,6 +256,7 @@
     .composer-controls {
       display: flex;
       align-items: center;
+      align-self: flex-end;
       gap: 8px;
       flex-shrink: 0;
     }
@@ -770,6 +777,7 @@
       font-size: 15px;
       font-weight: 500;
       color: var(--text-primary);
+      white-space: pre-wrap;
       word-break: break-word;
       line-height: 1.45;
       transition: color var(--transition);
@@ -1063,8 +1071,12 @@
 
     .edit-row-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
+    }
+
+    .edit-row-top .seq-num {
+      padding-top: 9px;
     }
 
     .edit-text-input {
@@ -1076,8 +1088,13 @@
       color: var(--text-bright);
       font-family: inherit;
       font-size: 15px;
+      line-height: 1.45;
       padding: 8px 10px;
       outline: none;
+      resize: none;
+      overflow-y: auto;
+      max-height: 220px;
+      display: block;
     }
 
     .edit-row-bottom {
@@ -1559,6 +1576,7 @@
       .composer-controls {
         justify-content: space-between;
         flex-wrap: wrap;
+        align-self: stretch;
       }
 
       .composer-date-range {
@@ -1907,14 +1925,16 @@
 
     <main>
       <form id="add-form" class="composer" autocomplete="off">
-        <input
+        <textarea
           id="new-task-input"
           class="composer-input"
-          type="text"
+          rows="1"
           placeholder="새로운 할 일을 입력하세요..."
           aria-label="새로운 할 일"
-          maxlength="200"
-        />
+          title="PC: Enter 등록 · Shift+Enter 줄바꿈 / 모바일: Enter 줄바꿈"
+          maxlength="500"
+          enterkeyhint="enter"
+        ></textarea>
         <div class="composer-controls">
           <div class="composer-date-range">
             <input
@@ -3130,13 +3150,57 @@
         });
       });
 
+      function isTouchMobile() {
+        return (
+          window.matchMedia("(pointer: coarse)").matches ||
+          /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+        );
+      }
+
+      function autoResizeTextarea(el) {
+        if (!el) return;
+        el.style.height = "auto";
+        const cs = getComputedStyle(el);
+        const borderY = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+        const nextH = el.scrollHeight + borderY;
+        el.style.height = `${Math.min(nextH, 220)}px`;
+        el.style.overflowY = nextH > 220 ? "auto" : "hidden";
+      }
+
+      function shouldSubmitOnEnter(e) {
+        if (e.key !== "Enter") return false;
+        if (e.isComposing || e.keyCode === 229) return false;
+        if (e.shiftKey) return false;
+        if (isTouchMobile()) return false;
+        return true;
+      }
+
       // Add form
+      let lastEnterSubmitAt = 0;
+      newTaskInput.addEventListener("input", () => autoResizeTextarea(newTaskInput));
+      newTaskInput.addEventListener("beforeinput", e => {
+        if (e.inputType === "insertLineBreak" && performance.now() - lastEnterSubmitAt < 80) {
+          e.preventDefault();
+        }
+      });
+      newTaskInput.addEventListener("keydown", e => {
+        if (shouldSubmitOnEnter(e)) {
+          e.preventDefault();
+          e.stopPropagation();
+          lastEnterSubmitAt = performance.now();
+          if (typeof addForm.requestSubmit === "function") addForm.requestSubmit();
+          else addForm.dispatchEvent(new Event("submit", { cancelable: true }));
+        }
+      });
+
       addForm.addEventListener("submit", e => {
         e.preventDefault();
         const start = newTaskDate.value || TODAY;
         const end = isComposerRangeMode ? newTaskEndDate.value : null;
         addTask(newTaskInput.value, start, end);
         newTaskInput.value = "";
+        newTaskInput.style.height = "";
+        newTaskInput.style.overflowY = "hidden";
         newTaskInput.focus();
       });
 
@@ -3523,12 +3587,14 @@
               seqSpan.className = "seq-num";
               seqSpan.textContent = seqLabel;
 
-              const editInput = document.createElement("input");
-              editInput.type = "text";
+              const editInput = document.createElement("textarea");
+              editInput.rows = 1;
               editInput.className = "edit-text-input";
               editInput.value = task.text;
-              editInput.maxLength = 200;
+              editInput.maxLength = 500;
+              editInput.setAttribute("enterkeyhint", "enter");
               editInput.setAttribute("aria-label", "할 일 내용 수정");
+              editInput.addEventListener("input", () => autoResizeTextarea(editInput));
               topRow.append(seqSpan, editInput);
 
               const bottomRow = document.createElement("div");
@@ -3629,7 +3695,7 @@
               saveBtn.addEventListener("click", submitEdit);
 
               editInput.addEventListener("keydown", e => {
-                if (e.key === "Enter") {
+                if (shouldSubmitOnEnter(e)) {
                   e.preventDefault();
                   submitEdit();
                 } else if (e.key === "Escape") {
@@ -3645,6 +3711,7 @@
               card.appendChild(editBox);
 
               requestAnimationFrame(() => {
+                autoResizeTextarea(editInput);
                 editInput.focus();
                 editInput.setSelectionRange(editInput.value.length, editInput.value.length);
               });
